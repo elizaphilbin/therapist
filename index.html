@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Therapist Hiring — Tier Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== Brightside brand tokens (from Product Style Guide, Figma) ===== */
+  :root{
+    /* Blue family — primary */
+    --extra-pale-blue:#EDF6FE;
+    --pale-blue:#E5F1FF;
+    --sky-blue:#B8DAFF;
+    --cornflower:#70A9FC;
+    --cobalt:#3374D5;      /* primary interactive */
+    --navy:#162D6D;
+    --charcoal:#343D55;    /* headers / dark text */
+
+    /* Coral family — CTA / secondary / alert */
+    --pale-coral:#FFF0EC;
+    --light-coral:#FFBEB2;
+    --coral:#FD836D;
+    --dark-coral:#E65D45;  /* alert / below-threshold */
+
+    /* Yellow family — highlight / emphasis only */
+    --pale-yellow:#FFF8CC;
+    --light-yellow:#FFF08E;
+    --yellow:#F7D45F;
+    --dark-yellow:#E2C76C; /* threshold marker */
+
+    /* Grey family — backgrounds, sparingly */
+    --white:#FFFFFF;
+    --light-grey:#F7F7F7;
+    --grey:#C2C5CC;
+    --dark-grey:#999EAA;
+
+    /* Body copy */
+    --body-copy:#717788;
+    --pale-green:#E7F3F5;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--light-grey);
+    color:var(--charcoal);
+    font-family:'Plus Jakarta Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 0 96px;}
+
+  /* Brand header bar — mirrors the style guide's own section-header convention */
+  .brand-bar{
+    background:var(--charcoal);
+    height:90px;
+    display:flex;
+    align-items:center;
+    padding:0 40px;
+    margin-bottom:44px;
+  }
+  .brand-bar .label{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:var(--white);
+  }
+  .content{padding:0 32px;}
+
+  .eyebrow{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:12px;
+    letter-spacing:2.4px;
+    text-transform:uppercase;
+    color:var(--charcoal);
+    font-weight:700;
+    margin:0 0 12px;
+  }
+  h1{
+    font-family:'Newsreader',serif;
+    font-optical-sizing:auto;
+    font-weight:300;
+    font-size:40px;
+    line-height:48px;
+    color:var(--charcoal);
+    margin:0 0 10px;
+  }
+  .sub{
+    color:var(--body-copy);
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:400;
+    font-size:16px;
+    line-height:24px;
+    margin:0 0 32px;
+    max-width:640px;
+  }
+
+  /* Tier guideline strip */
+  .tiers{display:flex;gap:12px;margin-bottom:36px;flex-wrap:wrap;}
+  .tier-pill{
+    background:var(--white);
+    border:1px solid var(--grey);
+    border-radius:8px;
+    padding:12px 18px;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+  }
+  .tier-pill .num{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:800;
+    font-size:12px;
+    letter-spacing:1px;
+    color:var(--cobalt);
+  }
+  .tier-pill .desc{font-size:14px;color:var(--body-copy);}
+  .tier-pill .desc b{color:var(--charcoal);font-weight:700;}
+
+  /* Summary cards */
+  .summary{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:40px;}
+  .card{
+    background:var(--white);
+    border:1px solid var(--grey);
+    border-radius:12px;
+    padding:20px 22px;
+  }
+  .card .label{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    color:var(--body-copy);
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .card .value{
+    font-family:'Newsreader',serif;
+    font-weight:500;
+    font-size:34px;
+    line-height:1;
+    color:var(--charcoal);
+  }
+  .card .value.alert{color:var(--dark-coral);}
+  .card .value.ok{color:var(--cobalt);}
+  .card .foot{font-size:12px;color:var(--body-copy);margin-top:6px;}
+
+  /* Input panel */
+  .panel{background:var(--white);border:1px solid var(--grey);border-radius:14px;padding:24px 26px;margin-bottom:40px;}
+  .panel h2{font-family:'Newsreader',serif;font-size:22px;font-weight:500;margin:0 0 6px;color:var(--charcoal);}
+  .panel p{font-size:14px;color:var(--body-copy);margin:0 0 16px;line-height:22px;}
+  textarea{
+    width:100%;min-height:100px;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:13px;
+    font-variant-numeric:tabular-nums;
+    border:1px solid var(--grey);
+    border-radius:8px;
+    padding:14px;
+    background:var(--light-grey);
+    color:var(--charcoal);
+    resize:vertical;
+  }
+  textarea:focus{outline:2px solid var(--cobalt);outline-offset:1px;}
+  .panel-actions{display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:10px;}
+  button{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    border:none;
+    border-radius:8px;
+    padding:11px 20px;
+    cursor:pointer;
+    transition:transform .08s ease, opacity .15s ease;
+  }
+  button:active{transform:scale(0.97);}
+  .btn-primary{background:var(--cobalt);color:var(--white);}
+  .btn-primary:hover{opacity:0.88;}
+  .btn-ghost{background:transparent;color:var(--body-copy);border:1px solid var(--grey);}
+  .btn-ghost:hover{background:var(--light-grey);}
+  .status-msg{font-size:13px;color:var(--cobalt);font-weight:700;}
+  .status-msg.error{color:var(--dark-coral);}
+
+  /* Table */
+  .table-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;}
+  .table-head h2{font-family:'Newsreader',serif;font-size:24px;font-weight:500;margin:0;color:var(--charcoal);}
+  .filter-row{display:flex;gap:8px;}
+  .chip{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-weight:600;
+    font-size:12px;
+    padding:6px 13px;
+    border-radius:20px;
+    border:1px solid var(--grey);
+    background:var(--white);
+    color:var(--body-copy);
+    cursor:pointer;
+    user-select:none;
+  }
+  .chip.active{background:var(--charcoal);color:var(--white);border-color:var(--charcoal);}
+
+  table{width:100%;border-collapse:collapse;background:var(--white);border-radius:12px;overflow:hidden;}
+  thead th{
+    text-align:left;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    color:var(--body-copy);
+    font-weight:700;
+    padding:14px 12px;
+    border-bottom:1px solid var(--grey);
+    background:var(--light-grey);
+  }
+  tbody tr{border-bottom:1px solid var(--light-grey);}
+  tbody tr:hover{background:var(--extra-pale-blue);}
+  tbody td{padding:11px 12px;font-size:14px;vertical-align:middle;font-variant-numeric:tabular-nums;}
+  .state-code{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:14px;color:var(--charcoal);}
+  .tier-tag{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:10.5px;font-weight:700;
+    padding:2px 7px;border-radius:5px;
+    background:var(--pale-blue);color:var(--cobalt);
+    margin-left:8px;
+  }
+  .status-badge{
+    font-family:'Plus Jakarta Sans',sans-serif;
+    font-size:11px;font-weight:700;
+    padding:3px 10px;border-radius:20px;
+    display:inline-block;white-space:nowrap;
+  }
+  .status-badge.ok{background:var(--pale-blue);color:var(--cobalt);}
+  .status-badge.short{background:var(--pale-coral);color:var(--dark-coral);}
+
+  /* Horizon bar — signature element, uses yellow as the highlight/threshold marker per brand rule */
+  .horizon{position:relative;width:160px;height:22px;}
+  .horizon .track{position:absolute;top:50%;left:0;right:0;height:3px;background:var(--grey);border-radius:2px;transform:translateY(-50%);}
+  .horizon .threshold{position:absolute;top:2px;bottom:2px;width:3px;background:var(--dark-yellow);border-radius:1px;}
+  .horizon .marker{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid var(--white);box-shadow:0 0 0 1px rgba(52,61,85,0.12);}
+  .horizon .marker.ok{background:var(--cobalt);}
+  .horizon .marker.short{background:var(--dark-coral);}
+
+  footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--grey);font-size:12px;color:var(--body-copy);display:flex;justify-content:space-between;}
+  footer a{color:var(--cobalt);text-decoration:underline;}
+
+  .feed-banner{
+    font-size:13px;
+    padding:10px 16px;
+    border-radius:8px;
+    margin-bottom:28px;
+    display:inline-block;
+  }
+  .feed-banner a{color:inherit;text-decoration:underline;font-weight:700;}
+  .feed-banner.neutral{background:var(--light-grey);color:var(--body-copy);}
+  .feed-banner.ok{background:var(--pale-blue);color:var(--cobalt);font-weight:600;}
+  .feed-banner.error{background:var(--pale-coral);color:var(--dark-coral);font-weight:600;}
+
+  .setup{background:var(--white);border:1px solid var(--grey);border-radius:14px;padding:24px 26px;margin-top:40px;}
+  .setup h2{font-family:'Newsreader',serif;font-size:20px;font-weight:500;margin:0 0 10px;color:var(--charcoal);}
+  .setup ol{font-size:14px;color:var(--body-copy);line-height:1.6;padding-left:20px;}
+  .setup pre{
+    background:var(--charcoal);color:#E5F1FF;
+    padding:16px;border-radius:8px;
+    font-size:12px;line-height:1.6;
+    overflow-x:auto;
+    font-family:'Courier New',monospace;
+  }
+  .setup code{background:var(--light-grey);padding:2px 5px;border-radius:4px;font-size:13px;}
+
+  @media (max-width:800px){
+    .summary{grid-template-columns:repeat(2,1fr);}
+    .content{padding:0 18px;}
+    h1{font-size:32px;line-height:40px;}
+    .horizon{width:100px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="brand-bar"><span class="label">Brightside Health · Therapist Hiring</span></div>
+
+<div class="wrap">
+<div class="content">
+
+  <p class="eyebrow">Tier Hiring Guidelines · Effective 1/5/26</p>
+  <h1>Tier Hiring Tracker</h1>
+  <div id="liveFeedBanner" class="feed-banner neutral"></div>
+  <p class="sub">Tracks every state's "Hours Still Needed" against its tier buffer requirement, and tells you exactly how many net-new hires close the gap. Paste today's numbers below to refresh.</p>
+
+  <div class="tiers">
+    <div class="tier-pill"><span class="num">TIER 1</span><span class="desc">must stay <b>+75 hrs</b> or better</span></div>
+    <div class="tier-pill"><span class="num">TIER 2</span><span class="desc">must stay <b>+50 hrs</b> or better</span></div>
+    <div class="tier-pill"><span class="num">TIER 3</span><span class="desc">must stay <b>+20 hrs</b> or better</span></div>
+  </div>
+
+  <div class="summary">
+    <div class="card">
+      <div class="label">Hires needed today</div>
+      <div class="value alert" id="statHires">—</div>
+      <div class="foot">net of pipeline, across flagged states</div>
+    </div>
+    <div class="card">
+      <div class="label">States below threshold</div>
+      <div class="value" id="statStates">—</div>
+      <div class="foot" id="statStatesFoot">of 51 tracked</div>
+    </div>
+    <div class="card">
+      <div class="label">Total hours short</div>
+      <div class="value" id="statHours">—</div>
+      <div class="foot">summed gap-to-threshold</div>
+    </div>
+    <div class="card">
+      <div class="label">Last updated</div>
+      <div class="value ok" id="statDate" style="font-size:22px;">—</div>
+      <div class="foot" id="statDateFoot">&nbsp;</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Paste today's data</h2>
+    <p>Copy the "Hours Still Needed" column (col. L) from your live tracker, one state per line — either <code>AK 15.8</code> / <code>AK,15.8</code> / <code>AK&#9;15.8</code>, or just 51 numbers in alphabetical state order if that's what you have.</p>
+    <textarea id="pasteBox" placeholder="AK  15.8&#10;AL  43.5&#10;AR  7.7&#10;...&#10;&#10;or just paste 51 numbers, one per line, in alphabetical state order"></textarea>
+    <div class="panel-actions">
+      <div>
+        <button class="btn-primary" onclick="applyPaste()">Update tracker</button>
+        <button class="btn-ghost" onclick="loadSample()" style="margin-left:8px;">Load 8/4 snapshot</button>
+      </div>
+      <span class="status-msg" id="pasteStatus"></span>
+    </div>
+  </div>
+
+  <div class="table-head">
+    <h2>All 51 states</h2>
+    <div class="filter-row">
+      <span class="chip active" data-filter="all" onclick="setFilter('all')">All</span>
+      <span class="chip" data-filter="short" onclick="setFilter('short')">Below threshold</span>
+      <span class="chip" data-filter="1" onclick="setFilter('1')">Tier 1</span>
+      <span class="chip" data-filter="2" onclick="setFilter('2')">Tier 2</span>
+      <span class="chip" data-filter="3" onclick="setFilter('3')">Tier 3</span>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>State</th>
+        <th>Hours still needed</th>
+        <th>Threshold</th>
+        <th>Position</th>
+        <th>Hrs short</th>
+        <th>Hires needed</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+  <footer>
+    <span>Avg. hours per new hire assumption: <b id="avgHoursLabel">17.8</b> — <a href="#" onclick="editAssumption();return false;">adjust</a></span>
+    <span id="historyCount">No history yet</span>
+  </footer>
+
+  <div class="setup">
+    <h2>How the live feed works</h2>
+    <p style="font-size:14px;color:var(--body-copy);">This dashboard fetches directly from your sheet's published CSV link on every page load — no Apps Script, no deployment, no login required from the browser. Google's "Publish to web" feature does the work of exposing the tab as a plain-text feed.</p>
+    <p style="font-size:14px;color:var(--body-copy);"><b>Important caveat:</b> a published-to-web link is <b>visible to anyone with the URL</b>, even outside your organization — Google does not support restricting a published CSV to internal users only. If this data shouldn't be publicly reachable, don't leave it published; use the manual paste workflow instead, or ask IT about a more locked-down integration.</p>
+    <p style="font-size:14px;color:var(--body-copy);">If the sheet's tab layout changes (columns get reordered, rows get inserted above row 1), this feed will need the <code>parseHiringCSV</code> logic in the script adjusted to match — it currently expects State in column A and "Hours Still Needed" in column L (12th column).</p>
+  </div>
+
+</div>
+</div>
+
+<script>
+const TIERS = {
+  AK:3,AL:1,AR:2,AZ:2,CA:1,CO:1,CT:2,DC:2,DE:3,FL:1,GA:1,HI:3,IA:3,ID:3,IL:2,IN:3,KS:2,KY:3,LA:3,MA:3,
+  MD:2,ME:3,MI:3,MN:3,MO:2,MS:2,MT:3,NC:1,ND:3,NE:2,NH:3,NJ:2,NM:3,NV:3,NY:2,OH:2,OK:2,OR:2,PA:2,RI:3,
+  SC:2,SD:3,TN:1,TX:1,UT:3,VA:2,VT:3,WA:2,WI:3,WV:2,WY:3
+};
+const THRESH = {1:75,2:50,3:20};
+const STATES = Object.keys(TIERS).sort();
+
+// Last known-good pull, taken directly from the source sheet on 8/10/26 (not a screenshot).
+// WY was missing from the live sheet at pull time (see note in UI) — carried forward from 8/4.
+const SAMPLE_LATEST_PULL = {
+AK:15.8,AL:43.5,AR:7.8,AZ:58.2,CA:-9.6,CO:37.8,CT:66.6,DC:-17.1,DE:28.2,FL:337.9,GA:65.4,HI:-5.6,IA:19.0,
+ID:14.8,IL:84.8,IN:11.9,KS:0.3,KY:105.4,LA:54.6,MA:46.3,MD:15.0,ME:26.0,MI:111.2,MN:129.3,MO:52.6,MS:18.4,
+MT:17.2,NC:35.5,ND:-4.4,NE:48.2,NH:3.3,NJ:48.3,NM:-23.3,NV:-2.7,NY:62.7,OH:21.5,OK:63.0,OR:2.9,PA:-43.9,
+RI:67.5,SC:87.8,SD:3.8,TN:122.5,TX:568.5,UT:38.7,VA:63.2,VT:-7.0,WA:21.9,WI:17.4,WV:-19.4,WY:8.3
+};
+const PULL_DATE = '2026-08-10';
+
+// Set this to your Publish-to-web CSV link for the "Hiring Cheat Sheet: Licenses" tab.
+// Format: https://docs.google.com/.../pub?gid=XXXXX&single=true&output=csv
+const LIVE_FEED_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ4PLx_elh79S-1v6erXUIFVFXKy2JWoYpTbR2YJbjvZyljmX3VKM9PP7iudSyloXU2Nev6T0VmfWR8/pub?gid=1827400696&single=true&output=csv';
+
+let avgHoursPerHire = 17.8;
+let currentData = null;
+let currentDate = null;
+let currentFilter = 'all';
+let liveFeedStatus = null; // 'ok' | 'error' | null
+
+function computeRow(state, hours){
+  const tier = TIERS[state];
+  const threshold = THRESH[tier];
+  const short = Math.max(0, threshold - hours);
+  const hires = short === 0 ? 0 : Math.ceil(short / avgHoursPerHire);
+  return {state, tier, hours, threshold, short, hires, ok: short === 0};
+}
+
+function render(){
+  if(!currentData){
+    document.getElementById('tableBody').innerHTML =
+      '<tr><td colspan="7" style="text-align:center;color:var(--body-copy);padding:32px;">No data yet — paste today\'s numbers above, or load the 8/4 snapshot to see it in action.</td></tr>';
+    document.getElementById('statHires').textContent = '—';
+    document.getElementById('statStates').textContent = '—';
+    document.getElementById('statHours').textContent = '—';
+    document.getElementById('statDate').textContent = '—';
+    return;
+  }
+
+  const rows = STATES.map(s => computeRow(s, currentData[s]));
+  const flagged = rows.filter(r => !r.ok);
+  const totalHires = flagged.reduce((a,r)=>a+r.hires,0);
+  const totalShort = flagged.reduce((a,r)=>a+r.short,0);
+
+  document.getElementById('statHires').textContent = totalHires;
+  document.getElementById('statStates').textContent = flagged.length;
+  document.getElementById('statStatesFoot').textContent = 'of ' + STATES.length + ' tracked';
+  document.getElementById('statHours').textContent = totalShort.toFixed(1);
+  document.getElementById('statDate').textContent = currentDate || '—';
+  document.getElementById('avgHoursLabel').textContent = avgHoursPerHire;
+
+  let filtered = rows;
+  if(currentFilter === 'short') filtered = rows.filter(r=>!r.ok);
+  else if(['1','2','3'].includes(currentFilter)) filtered = rows.filter(r=>String(r.tier)===currentFilter);
+
+  filtered.sort((a,b) => a.short === b.short ? a.state.localeCompare(b.state) : b.short - a.short);
+
+  document.getElementById('tableBody').innerHTML = filtered.map(r => {
+    const span = Math.max(r.threshold, Math.abs(r.hours), 40) * 1.3;
+    const pct = v => ((v + span/2) / span) * 100;
+    const threshPct = Math.min(96, Math.max(4, pct(r.threshold)));
+    const markerPct = Math.min(98, Math.max(2, pct(r.hours)));
+    return `
+    <tr>
+      <td><span class="state-code">${r.state}</span><span class="tier-tag">T${r.tier}</span></td>
+      <td>${r.hours.toFixed(1)}</td>
+      <td>+${r.threshold}</td>
+      <td>
+        <div class="horizon">
+          <div class="track"></div>
+          <div class="threshold" style="left:${threshPct}%;"></div>
+          <div class="marker ${r.ok?'ok':'short'}" style="left:${markerPct}%;"></div>
+        </div>
+      </td>
+      <td>${r.ok ? '—' : r.short.toFixed(1)}</td>
+      <td>${r.ok ? '—' : r.hires}</td>
+      <td><span class="status-badge ${r.ok?'ok':'short'}">${r.ok?'On target':'Below threshold'}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function setFilter(f){
+  currentFilter = f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.filter===f));
+  render();
+}
+
+function parsePaste(text){
+  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+  if(lines.length === 0) return null;
+  const withState = lines.filter(l => /^[A-Za-z]{2}[\s,\t]/.test(l));
+  if(withState.length >= 10){
+    const out = {};
+    lines.forEach(l=>{
+      const m = l.match(/^([A-Za-z]{2})[\s,\t]+(-?\d+\.?\d*)/);
+      if(m){
+        const st = m[1].toUpperCase();
+        if(TIERS[st] !== undefined) out[st] = parseFloat(m[2]);
+      }
+    });
+    return Object.keys(out).length >= 10 ? out : null;
+  }
+  const nums = lines.map(l => parseFloat(l.replace(/,/g,''))).filter(n=>!isNaN(n));
+  if(nums.length === STATES.length){
+    const out = {};
+    STATES.forEach((s,i)=> out[s] = nums[i]);
+    return out;
+  }
+  return null;
+}
+
+async function applyPaste(){
+  const text = document.getElementById('pasteBox').value;
+  const parsed = parsePaste(text);
+  const statusEl = document.getElementById('pasteStatus');
+  if(!parsed){
+    statusEl.textContent = 'Could not parse — check the format and try again.';
+    statusEl.className = 'status-msg error';
+    return;
+  }
+  const missing = STATES.filter(s => parsed[s] === undefined);
+  currentData = Object.assign({}, currentData || {}, parsed);
+  currentDate = new Date().toISOString().slice(0,10);
+
+  await saveToday();
+  render();
+
+  statusEl.textContent = missing.length
+    ? `Updated ${Object.keys(parsed).length} states (${missing.length} unchanged from before).`
+    : `Updated all ${Object.keys(parsed).length} states.`;
+  statusEl.className = 'status-msg';
+  document.getElementById('pasteBox').value = '';
+}
+
+function loadSample(){
+  document.getElementById('pasteBox').value = STATES.map(s => `${s} ${SAMPLE_LATEST_PULL[s]}`).join('\n');
+}
+
+function parseCSVLine(line){
+  // minimal CSV field splitter that respects double-quoted fields containing commas
+  const out = [];
+  let cur = '';
+  let inQuotes = false;
+  for(let i=0;i<line.length;i++){
+    const c = line[i];
+    if(inQuotes){
+      if(c === '"'){
+        if(line[i+1] === '"'){ cur += '"'; i++; }
+        else { inQuotes = false; }
+      } else cur += c;
+    } else {
+      if(c === '"') inQuotes = true;
+      else if(c === ','){ out.push(cur); cur=''; }
+      else cur += c;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+function parseHiringCSV(text){
+  const lines = text.split(/\r?\n/);
+  const out = {};
+  for(const line of lines){
+    if(!line.trim()) continue;
+    const cols = parseCSVLine(line);
+    const state = (cols[0] || '').trim().toUpperCase();
+    if(!/^[A-Z]{2}$/.test(state)) continue;
+    if(TIERS[state] === undefined) continue;
+    const hoursStillNeeded = parseFloat((cols[11] || '').replace(/[^0-9.\-]/g,''));
+    if(isNaN(hoursStillNeeded)) continue;
+    out[state] = hoursStillNeeded;
+  }
+  return out;
+}
+
+async function tryLiveFeed(){
+  const banner = document.getElementById('liveFeedBanner');
+  if(!LIVE_FEED_URL){
+    banner.innerHTML = 'No live feed configured yet — showing the ' + PULL_DATE + ' pull as a starting point. <a href="#" onclick="loadSample();return false;">Load it</a>, or see the setup guide below for automatic updates.';
+    banner.className = 'feed-banner neutral';
+    return;
+  }
+  try{
+    const res = await fetch(LIVE_FEED_URL, {cache:'no-store'});
+    if(!res.ok) throw new Error('bad response: ' + res.status);
+    const text = await res.text();
+    const parsed = parseHiringCSV(text);
+    const found = Object.keys(parsed).length;
+    if(found < 40) throw new Error('parsed too few states (' + found + ') — sheet layout may not match');
+    currentData = Object.assign({}, currentData || {}, parsed);
+    currentDate = new Date().toISOString().slice(0,10);
+    liveFeedStatus = 'ok';
+    const missing = STATES.filter(s => parsed[s] === undefined);
+    banner.innerHTML = 'Live feed connected — pulled ' + found + ' states just now' +
+      (missing.length ? ' (missing: ' + missing.join(', ') + ', kept previous values).' : '.');
+    banner.className = 'feed-banner ok';
+    await saveToday();
+    render();
+  }catch(e){
+    liveFeedStatus = 'error';
+    banner.innerHTML = 'Could not reach or parse the live feed (' + e.message + '). Showing last saved data. <a href="#" onclick="loadSample();return false;">Load the ' + PULL_DATE + ' pull</a> instead.';
+    banner.className = 'feed-banner error';
+  }
+}
+
+function editAssumption(){
+  const v = prompt('Average hours contributed per new hire (used to convert hour-gaps into hire counts):', avgHoursPerHire);
+  if(v && !isNaN(parseFloat(v))){
+    avgHoursPerHire = parseFloat(v);
+    saveAssumption();
+    render();
+  }
+}
+
+async function saveAssumption(){
+  try{ await window.storage.set('avgHoursPerHire', String(avgHoursPerHire), false); }catch(e){}
+}
+
+async function saveToday(){
+  try{
+    await window.storage.set('entry:' + currentDate, JSON.stringify(currentData), false);
+    await window.storage.set('latest', JSON.stringify({date: currentDate, data: currentData}), false);
+    let idx = [];
+    try{
+      const r = await window.storage.get('history-index', false);
+      if(r && r.value) idx = JSON.parse(r.value);
+    }catch(e){}
+    if(!idx.includes(currentDate)) idx.push(currentDate);
+    await window.storage.set('history-index', JSON.stringify(idx), false);
+    document.getElementById('historyCount').textContent = idx.length + ' day' + (idx.length===1?'':'s') + ' of history saved';
+  }catch(e){
+    document.getElementById('historyCount').textContent = 'History save unavailable';
+  }
+}
+
+async function loadLatest(){
+  try{
+    const r = await window.storage.get('latest', false);
+    if(r && r.value){
+      const parsed = JSON.parse(r.value);
+      currentData = parsed.data;
+      currentDate = parsed.date;
+    }
+  }catch(e){}
+  try{
+    const a = await window.storage.get('avgHoursPerHire', false);
+    if(a && a.value) avgHoursPerHire = parseFloat(a.value);
+  }catch(e){}
+  try{
+    const r = await window.storage.get('history-index', false);
+    if(r && r.value){
+      const idx = JSON.parse(r.value);
+      document.getElementById('historyCount').textContent = idx.length + ' day' + (idx.length===1?'':'s') + ' of history saved';
+    }
+  }catch(e){}
+  render();
+}
+
+loadLatest().then(tryLiveFeed);
+</script>
+</body>
+</html>
